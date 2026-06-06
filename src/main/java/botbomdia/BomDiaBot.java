@@ -1,10 +1,13 @@
 package botbomdia;
 
+import io.github.cdimascio.dotenv.Dotenv;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 
 import java.time.Duration;
 import java.time.ZonedDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
@@ -19,7 +22,7 @@ public final class BomDiaBot {
             return;
         }
 
-        BotConfig config = BotConfig.fromEnv(System.getenv());
+        BotConfig config = BotConfig.fromEnv(loadEnvironment());
 
         JDA jda = JDABuilder.createDefault(config.discordToken()).build();
         jda.awaitReady();
@@ -33,16 +36,14 @@ public final class BomDiaBot {
         BomDiaService service = new BomDiaService(
                 jda,
                 config.channelId(),
-                BomDiaMessages.defaultMessages()
-        );
+                BomDiaMessages.defaultMessages());
 
         BomDiaScheduler scheduler = new BomDiaScheduler(
                 config.zoneId(),
                 config.hour(),
                 config.maxRandomMinuteInclusive(),
                 service::sendBomDia,
-                executor
-        );
+                executor);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             executor.shutdownNow();
@@ -50,6 +51,18 @@ public final class BomDiaBot {
         }));
 
         scheduler.scheduleNext();
+    }
+
+    private static Map<String, String> loadEnvironment() {
+        Dotenv dotenv = Dotenv.configure()
+                .ignoreIfMissing()
+                .load();
+
+        Map<String, String> env = new HashMap<>(System.getenv());
+
+        dotenv.entries().forEach(entry -> env.putIfAbsent(entry.getKey(), entry.getValue()));
+
+        return env;
     }
 
     private static boolean isDryRun(String[] args) {
@@ -66,8 +79,7 @@ public final class BomDiaBot {
                 config.maxRandomMinuteInclusive(),
                 () -> {
                 },
-                executor
-        );
+                executor);
 
         try {
             Duration delay = scheduler.delayUntilNextRun(ZonedDateTime.now(config.zoneId()));

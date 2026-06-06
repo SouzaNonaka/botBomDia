@@ -21,8 +21,7 @@ public final class BotConfig {
             String channelId,
             ZoneId zoneId,
             int hour,
-            int maxRandomMinuteInclusive
-    ) {
+            int maxRandomMinuteInclusive) {
         this.discordToken = discordToken;
         this.channelId = channelId;
         this.zoneId = zoneId;
