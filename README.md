@@ -15,8 +15,8 @@ Confira tambem o `java -version` antes de rodar o jar diretamente. Se ele mostra
 Variaveis de ambiente:
 
 ```powershell
-$env:DISCORD_TOKEN="seu-token-do-discord"
-$env:BOM_DIA_CHANNEL_ID="204354805307670539"
+$env:DISCORD_TOKEN=""
+$env:BOM_DIA_CHANNEL_ID=""
 ```
 
 Variaveis opcionais:
