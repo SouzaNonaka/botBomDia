@@ -60,13 +60,20 @@ public final class BomDiaScheduler {
     }
 
     public void scheduleNext() {
-        Duration delay = delayUntilNextRun(ZonedDateTime.now(zoneId));
+        scheduleNext(false);
+    }
+
+    private void scheduleNext(boolean afterTaskRun) {
+        ZonedDateTime now = ZonedDateTime.now(zoneId);
+        Duration delay = afterTaskRun
+                ? delayUntilNextRunAfterTaskRun(now)
+                : delayUntilNextRun(now);
 
         executor.schedule(() -> {
             try {
                 task.run();
             } finally {
-                scheduleNext();
+                scheduleNext(true);
             }
         }, delay.getSeconds(), TimeUnit.SECONDS);
     }
@@ -77,6 +84,12 @@ public final class BomDiaScheduler {
         if (nextRun.isBefore(now)) {
             nextRun = scheduledTimeFor(now.plusDays(1), nextMinute());
         }
+
+        return Duration.between(now, nextRun);
+    }
+
+    Duration delayUntilNextRunAfterTaskRun(ZonedDateTime now) {
+        ZonedDateTime nextRun = scheduledTimeFor(now.plusDays(1), nextMinute());
 
         return Duration.between(now, nextRun);
     }

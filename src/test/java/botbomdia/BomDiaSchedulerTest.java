@@ -38,6 +38,19 @@ class BomDiaSchedulerTest {
     }
 
     @Test
+    void schedulesForTomorrowAfterTaskRunsEvenWhenLaterMinuteIsAvailableToday() {
+        BomDiaScheduler scheduler = schedulerWithMinutes(20);
+        ZonedDateTime now = ZonedDateTime.of(2026, 6, 6, 7, 10, 0, 0, ZONE);
+
+        Duration expected = Duration.between(
+                now,
+                ZonedDateTime.of(2026, 6, 7, 7, 20, 0, 0, ZONE)
+        );
+
+        assertEquals(expected, scheduler.delayUntilNextRunAfterTaskRun(now));
+    }
+
+    @Test
     void rejectsInvalidHour() {
         assertThrows(
                 IllegalArgumentException.class,
